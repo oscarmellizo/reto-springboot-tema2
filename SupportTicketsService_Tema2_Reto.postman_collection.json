@@ -1,0 +1,180 @@
+{
+	"info": {
+		"name": "Support Tickets Service (Tema 2) - Reto",
+		"_postman_id": "c1b9a1c0-0000-4b00-9000-000000000001",
+		"description": "Colección para probar el microservicio support-tickets-service (H2 in-memory) - Tema 2 Reto.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:8080"
+		},
+		{
+			"key": "apiBase",
+			"value": "/api/v1"
+		},
+		{
+			"key": "ticketId",
+			"value": ""
+		}
+	],
+	"item": [
+		{
+			"name": "Healthz (si existe)",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}{{apiBase}}/healthz"
+				}
+			}
+		},
+		{
+			"name": "Create Ticket (201) — guarda ticketId",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"customerEmail\": \"ana@example.com\",\n  \"subject\": \"No puedo iniciar sesión\",\n  \"description\": \"Al intentar entrar me sale error 401 desde ayer.\",\n  \"priority\": \"HIGH\"\n}"
+				},
+				"url": {
+					"raw": "{{baseUrl}}{{apiBase}}/tickets"
+				}
+			},
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('Status code is 201', function () { pm.response.to.have.status(201); });",
+							"try {",
+							"  const body = pm.response.json();",
+							"  if (body && body.id) pm.collectionVariables.set('ticketId', body.id);",
+							"} catch (e) {}"
+						]
+					}
+				}
+			]
+		},
+		{
+			"name": "Get Ticket by ID (200)",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}{{apiBase}}/tickets/{{ticketId}}"
+				}
+			},
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('Status code is 200', function () { pm.response.to.have.status(200); });"
+						]
+					}
+				}
+			]
+		},
+		{
+			"name": "Search Tickets by customerEmail (200)",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}{{apiBase}}/tickets?customerEmail=ana@example.com"
+				}
+			},
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('Status code is 200', function () { pm.response.to.have.status(200); });"
+						]
+					}
+				}
+			]
+		},
+		{
+			"name": "Update Ticket Status -> IN_PROGRESS (200)",
+			"request": {
+				"method": "PATCH",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"status\": \"IN_PROGRESS\"\n}"
+				},
+				"url": {
+					"raw": "{{baseUrl}}{{apiBase}}/tickets/{{ticketId}}/status"
+				}
+			}
+		},
+		{
+			"name": "Get Ticket Not Found (404)",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseUrl}}{{apiBase}}/tickets/00000000-0000-0000-0000-000000000000"
+				}
+			},
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('Status code is 404', function () { pm.response.to.have.status(404); });"
+						]
+					}
+				}
+			]
+		},
+		{
+			"name": "Create Ticket Invalid (400)",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"customerEmail\": \"no-es-email\",\n  \"subject\": \"x\",\n  \"description\": \"corta\",\n  \"priority\": \"HIGH\"\n}"
+				},
+				"url": {
+					"raw": "{{baseUrl}}{{apiBase}}/tickets"
+				}
+			},
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('Status code is 400', function () { pm.response.to.have.status(400); });"
+						]
+					}
+				}
+			]
+		}
+	]
+}
